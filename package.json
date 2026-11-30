@@ -43,7 +43,7 @@
     "tsdown": "^0.23.0",
     "type-fest": "^6.0.3",
     "typescript": "6.0.3",
-    "typescript-eslint": "^8.73.0",
+    "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.1",
     "vitest-websocket-mock": "^0.8.0"
   },
