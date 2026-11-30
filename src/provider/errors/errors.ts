@@ -11,6 +11,8 @@ class TM2Error extends Error {
 class AccountNotInitializedError extends Error {
   constructor() {
     super("account is not initialized");
+
+    this.name = "AccountNotInitializedError";
   }
 }
 
@@ -19,6 +21,8 @@ class AccountDecodeError extends Error {
     super("unable to decode account response", {
       cause,
     });
+
+    this.name = "AccountDecodeError";
   }
 }
 
