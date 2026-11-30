@@ -37,14 +37,23 @@ export interface ABCIAccount {
     public_key: {
       // type of public key
       "@type": string
-      // public key value
-      value: string
+      // public key value (single keys)
+      value?: string
+      // signing threshold (multisig keys)
+      threshold?: string
+      // member keys (multisig keys)
+      pubkeys?: {
+        "@type": string
+        value: string
+      }[]
     } | null
     // the account number (state-dependent) (decimal)
     account_number: string
     // the account sequence / nonce (decimal)
     sequence: string
   }
+  // the account attribute flags (decimal)
+  attributes?: string
 }
 
 export const ABCIErrorKey = "@type";
