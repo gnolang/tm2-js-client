@@ -190,8 +190,7 @@ export const adaptBlockResponse = (r: BlockResponse): BlockInfo => {
                   validator_index: String(p.validatorIndex),
                   signature: toBase64(p.signature),
                 }
-                : null,
-            )
+                : null)
             : null,
         }
         : {

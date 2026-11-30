@@ -19,7 +19,8 @@ export class RestService {
     );
 
     const {
-      result, error,
+      result,
+      error,
     } = axiosResponse.data;
 
     // Check for errors

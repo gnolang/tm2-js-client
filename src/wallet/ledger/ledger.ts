@@ -1,8 +1,12 @@
 import {
-  encodeSecp256k1Pubkey, pubkeyToAddress,
+  encodeSecp256k1Pubkey,
+  pubkeyToAddress,
 } from "@cosmjs/amino";
 import {
-  HdPath, Secp256k1, Secp256k1Signature, sha256,
+  HdPath,
+  Secp256k1,
+  Secp256k1Signature,
+  sha256,
 } from "@cosmjs/crypto";
 import {
   LedgerConnector,
@@ -12,7 +16,8 @@ import {
   Signer,
 } from "../signer.js";
 import {
-  defaultAddressPrefix, generateHDPath,
+  defaultAddressPrefix,
+  generateHDPath,
 } from "../utility/index.js";
 
 /**

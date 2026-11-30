@@ -9,7 +9,8 @@ import {
 } from "node:url";
 
 import {
-  generate, writeStdErrors,
+  generate,
+  writeStdErrors,
 } from "./generate-errors.mjs";
 
 const files = ["tm2/pkg/std/errors.go", "tm2/pkg/std/package.go"];

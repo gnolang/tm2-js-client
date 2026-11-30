@@ -2,11 +2,15 @@ import {
   Bip39,
 } from "@cosmjs/crypto";
 import {
-  describe, expect, test,
+  describe,
+  expect,
+  test,
 } from "vitest";
 
 import {
-  generateEntropy, generateKeyPair, stringToUTF8,
+  generateEntropy,
+  generateKeyPair,
+  stringToUTF8,
 } from "../utility/index.js";
 import {
   KeySigner,
@@ -17,7 +21,8 @@ describe("Private Key Signer", () => {
     index?: number,
   ): Promise<KeySigner> => {
     const {
-      publicKey, privateKey,
+      publicKey,
+      privateKey,
     } = await generateKeyPair(
       Bip39.encode(generateEntropy()).toString(),
       index ? index : 0,

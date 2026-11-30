@@ -302,9 +302,9 @@ export interface BroadcastTxCommitResult {
   height: string // decimal number
 }
 
-export type BroadcastType
-  = | TransactionEndpoint.BROADCAST_TX_SYNC
-    | TransactionEndpoint.BROADCAST_TX_COMMIT;
+export type BroadcastType =
+  | TransactionEndpoint.BROADCAST_TX_SYNC
+  | TransactionEndpoint.BROADCAST_TX_COMMIT;
 
 export type BroadcastTransactionSync = {
   endpoint: TransactionEndpoint.BROADCAST_TX_SYNC
