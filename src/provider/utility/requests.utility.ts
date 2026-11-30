@@ -6,7 +6,9 @@ import {
 } from "uuid";
 
 import {
-  RPCError, RPCRequest, RPCResponse,
+  RPCError,
+  RPCRequest,
+  RPCResponse,
 } from "../types/index.js";
 
 // The version of the supported JSON-RPC protocol

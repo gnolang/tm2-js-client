@@ -1,9 +1,11 @@
 import {
-  readFileSync, writeFileSync,
+  readFileSync,
+  writeFileSync,
 } from "node:fs";
 import process from "node:process";
 import {
-  fileURLToPath, URL,
+  fileURLToPath,
+  URL,
 } from "node:url";
 
 const upstreamDir = new URL("./upstream/tm2/pkg/std/", import.meta.url);

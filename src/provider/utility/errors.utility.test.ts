@@ -1,5 +1,6 @@
 import {
-  expect, test,
+  expect,
+  test,
 } from "vitest";
 
 import * as errors from "../../index.js";

@@ -1,18 +1,23 @@
 import {
-  EnglishMnemonic, Secp256k1,
+  EnglishMnemonic,
+  Secp256k1,
 } from "@cosmjs/crypto";
 import {
   Bip39,
 } from "@cosmjs/crypto";
 import {
-  describe, expect, test, vi,
+  describe,
+  expect,
+  test,
+  vi,
 } from "vitest";
 
 import {
   Any,
 } from "../proto/google/protobuf/any.js";
 import {
-  Tx, TxSignature,
+  Tx,
+  TxSignature,
 } from "../proto/index.js";
 import {
   ABCIAccount,
@@ -38,7 +43,8 @@ import {
   parseSignCoin,
 } from "./utility/index.js";
 import {
-  SignTransactionOptions, Wallet,
+  SignTransactionOptions,
+  Wallet,
 } from "./wallet.js";
 
 describe("Wallet", () => {
@@ -81,7 +87,8 @@ describe("Wallet", () => {
 
   test("fromPrivateKey", async () => {
     const {
-      publicKey, privateKey,
+      publicKey,
+      privateKey,
     } = await generateKeyPair(
       Bip39.encode(generateEntropy()).toString(),
       0,

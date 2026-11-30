@@ -1,5 +1,10 @@
 import {
-  afterEach, beforeEach, describe, expect, test, vi,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  test,
+  vi,
 } from "vitest";
 
 import * as errors from "../index.js";

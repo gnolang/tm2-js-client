@@ -2,7 +2,9 @@ import {
   bytesToHex,
 } from "@noble/hashes/utils.js";
 import {
-  describe, expect, test,
+  describe,
+  expect,
+  test,
 } from "vitest";
 
 import {
@@ -46,7 +48,8 @@ describe("TestMarshalCompactBitArrayAmino", () => {
   ];
 
   test.each(testCases)("$marshalledBA", async ({
-    marshalledBA, hexOutput,
+    marshalledBA,
+    hexOutput,
   }) => {
     const aminoString: string | null = JSON.parse(marshalledBA);
     const bA = compactBitArrayFromAmino(aminoString);

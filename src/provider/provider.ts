@@ -451,7 +451,8 @@ export abstract class BaseTm2Provider implements Provider {
     const response = adaptBroadcastTxCommitResponse(rpcResponse);
 
     const {
-      check_tx, deliver_tx,
+      check_tx,
+      deliver_tx,
     } = response;
 
     if (check_tx.ResponseBase.Error) {

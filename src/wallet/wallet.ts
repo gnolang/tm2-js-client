@@ -1,5 +1,6 @@
 import {
-  Bip39, Secp256k1,
+  Bip39,
+  Secp256k1,
 } from "@cosmjs/crypto";
 import {
   LedgerConnector,
@@ -87,7 +88,8 @@ export class Wallet {
     options?: AccountWalletOption,
   ): Promise<Wallet> => {
     const {
-      publicKey, privateKey,
+      publicKey,
+      privateKey,
     } = await generateKeyPair(
       Bip39.encode(generateEntropy()).toString(),
       0,
@@ -127,7 +129,8 @@ export class Wallet {
     options?: CreateWalletOptions,
   ): Promise<Wallet> => {
     const {
-      publicKey, privateKey,
+      publicKey,
+      privateKey,
     } = await generateKeyPair(
       mnemonic,
       options?.accountIndex,
