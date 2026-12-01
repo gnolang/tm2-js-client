@@ -88,7 +88,8 @@ export interface Provider {
 
   /**
    * Fetches the account sequence. Returns 0 if the account is not initialized.
-   * Rejects with AccountDecodeError if the account response is malformed.
+   * Rejects with AccountDecodeError if the account response is malformed
+   * or the sequence exceeds Number.MAX_SAFE_INTEGER.
    * @param {string} address the bech32 address of the account
    * @param {number} [height=0] the height for querying.
    * If omitted, the latest height is used.
@@ -98,7 +99,8 @@ export interface Provider {
 
   /**
    * Fetches the account number. Errors out if the account
-   * is not initialized
+   * is not initialized. Rejects with AccountDecodeError if the account
+   * response is malformed or the number exceeds Number.MAX_SAFE_INTEGER.
    * @param {string} address the bech32 address of the account
    * @param {number} [height=0] the height for querying.
    * If omitted, the latest height is used

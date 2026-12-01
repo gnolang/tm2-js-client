@@ -64,3 +64,19 @@ export const damagedAccounts = [
       },
     }))),
 ];
+
+export const accountWithFields = (accountNumber: string, sequence: string) => JSON.stringify({
+  BaseAccount: {
+    address: "g16al7zp20sj8uqynqt8tkm85dvgx4fsg7ehxej9",
+    coins: "1000000ugnot",
+    public_key: null,
+    account_number: accountNumber,
+    sequence,
+  },
+  attributes: "0",
+});
+
+export const maxSafeUint = Number.MAX_SAFE_INTEGER.toString();
+
+// Values a number cannot hold exactly, up to the uint64 maximum.
+export const unsafeUints = ["9007199254740992", "9007199254740993", "18446744073709551615"];

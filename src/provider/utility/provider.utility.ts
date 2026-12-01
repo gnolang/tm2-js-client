@@ -109,9 +109,25 @@ const decodeAccount = (abciData: string | null): ABCIAccount | null => {
   return account;
 };
 
+// A uint64 string above Number.MAX_SAFE_INTEGER cannot be represented as a
+// number without silently rounding, so it is rejected instead.
+const parseSafeUint64 = (field: string, value: string): number => {
+  const parsed = Number(value);
+  if (!Number.isSafeInteger(parsed)) {
+    throw new AccountDecodeError(
+      new RangeError(
+        `${field} ${value} exceeds Number.MAX_SAFE_INTEGER; use getAccount to read it as an exact string`,
+      ),
+    );
+  }
+
+  return parsed;
+};
+
 /**
  * Extracts the account sequence from the ABCI response
- * Returns 0 for an uninitialized account; throws AccountDecodeError for malformed data.
+ * Returns 0 for an uninitialized account; throws AccountDecodeError for malformed data
+ * or a sequence above Number.MAX_SAFE_INTEGER.
  * @param {string | null} abciData the base64-encoded ABCI data
  */
 export const extractSequenceFromResponse = (
@@ -119,11 +135,13 @@ export const extractSequenceFromResponse = (
 ): number => {
   const account = decodeAccount(abciData);
 
-  return account ? parseInt(account.BaseAccount.sequence, 10) : 0;
+  return account ? parseSafeUint64("sequence", account.BaseAccount.sequence) : 0;
 };
 
 /**
  * Extracts the account number from the ABCI response
+ * Throws AccountDecodeError for malformed data or an account number above
+ * Number.MAX_SAFE_INTEGER.
  * @param {string | null} abciData the base64-encoded ABCI data
  */
 export const extractAccountNumberFromResponse = (
@@ -131,7 +149,7 @@ export const extractAccountNumberFromResponse = (
 ): number => {
   const account = extractAccountFromResponse(abciData);
 
-  return parseInt(account.BaseAccount.account_number, 10);
+  return parseSafeUint64("account_number", account.BaseAccount.account_number);
 };
 
 /**

@@ -5,11 +5,14 @@ import {
 } from "vitest";
 
 import {
+  accountWithFields,
   accountWithMultisigPubkey,
   accountWithoutPubkey,
   accountWithPubkey,
   damagedAccounts,
+  maxSafeUint,
   uninitializedAccount,
+  unsafeUints,
 } from "../../../tests/fixtures/accounts.js";
 import {
   AccountDecodeError,
@@ -48,4 +51,39 @@ test.each([accountWithoutPubkey, accountWithPubkey, accountWithMultisigPubkey])(
   expect(extractAccountFromResponse(stringToBase64(data))).toStrictEqual(JSON.parse(data));
   expect(extractAccountNumberFromResponse(stringToBase64(data))).toBe(7);
   expect(extractSequenceFromResponse(stringToBase64(data))).toBe(3);
+});
+
+describe("uint64 values above Number.MAX_SAFE_INTEGER", () => {
+  test("returns the largest safe values exactly", () => {
+    const data = stringToBase64(accountWithFields(maxSafeUint, maxSafeUint));
+
+    expect(extractAccountNumberFromResponse(data)).toBe(Number.MAX_SAFE_INTEGER);
+    expect(extractSequenceFromResponse(data)).toBe(Number.MAX_SAFE_INTEGER);
+  });
+
+  test.each(unsafeUints)("rejects an unsafe account number %s instead of rounding it", (value) => {
+    const data = stringToBase64(accountWithFields(value, "3"));
+
+    expect(() => extractAccountNumberFromResponse(data)).toThrow(AccountDecodeError);
+    expect(() => extractAccountNumberFromResponse(data)).toThrow(expect.objectContaining({
+      cause: expect.objectContaining({
+        message: expect.stringContaining(value),
+      }),
+    }));
+    expect(extractAccountFromResponse(data).BaseAccount.account_number).toBe(value);
+    expect(extractSequenceFromResponse(data)).toBe(3);
+  });
+
+  test.each(unsafeUints)("rejects an unsafe sequence %s instead of rounding it", (value) => {
+    const data = stringToBase64(accountWithFields("7", value));
+
+    expect(() => extractSequenceFromResponse(data)).toThrow(AccountDecodeError);
+    expect(() => extractSequenceFromResponse(data)).toThrow(expect.objectContaining({
+      cause: expect.objectContaining({
+        message: expect.stringContaining(value),
+      }),
+    }));
+    expect(extractAccountFromResponse(data).BaseAccount.sequence).toBe(value);
+    expect(extractAccountNumberFromResponse(data)).toBe(7);
+  });
 });
