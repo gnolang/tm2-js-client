@@ -24,9 +24,11 @@ import {
 } from "vitest";
 
 import {
+  accountWithFields,
   accountWithPubkey,
   damagedAccounts,
   uninitializedAccount,
+  unsafeUints,
 } from "../../../tests/fixtures/accounts.js";
 import {
   Tx,
@@ -234,6 +236,19 @@ describe("WS Provider", () => {
       await expect(wsProvider.getAccountSequence("address")).resolves.toBe(0);
       await expect(wsProvider.getAccountNumber("address")).rejects.toBeInstanceOf(AccountNotInitializedError);
       await expect(wsProvider.getAccount("address")).rejects.toBeInstanceOf(AccountNotInitializedError);
+    });
+
+    test.each(unsafeUints)("rejects an unsafe account number and sequence %s but still exposes it via getAccount", async (value) => {
+      mockAccountResponse(accountWithFields(value, value));
+
+      await expect(wsProvider.getAccountSequence("address")).rejects.toBeInstanceOf(AccountDecodeError);
+      await expect(wsProvider.getAccountNumber("address")).rejects.toBeInstanceOf(AccountDecodeError);
+      await expect(wsProvider.getAccount("address")).resolves.toMatchObject({
+        BaseAccount: {
+          account_number: value,
+          sequence: value,
+        },
+      });
     });
 
     test("identifies an account decode failure", async () => {

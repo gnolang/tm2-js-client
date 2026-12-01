@@ -23,9 +23,11 @@ import {
 } from "vitest";
 
 import {
+  accountWithFields,
   accountWithPubkey,
   damagedAccounts,
   uninitializedAccount,
+  unsafeUints,
 } from "../../../tests/fixtures/accounts.js";
 import {
   Tx,
@@ -706,6 +708,19 @@ describe("JSON-RPC Provider", () => {
       await expect(provider.getAccountSequence("address")).resolves.toBe(0);
       await expect(provider.getAccountNumber("address")).rejects.toBeInstanceOf(AccountNotInitializedError);
       await expect(provider.getAccount("address")).rejects.toBeInstanceOf(AccountNotInitializedError);
+    });
+
+    test.each(unsafeUints)("rejects an unsafe account number and sequence %s but still exposes it via getAccount", async (value) => {
+      mockAccountResponse(accountWithFields(value, value));
+
+      await expect(provider.getAccountSequence("address")).rejects.toBeInstanceOf(AccountDecodeError);
+      await expect(provider.getAccountNumber("address")).rejects.toBeInstanceOf(AccountDecodeError);
+      await expect(provider.getAccount("address")).resolves.toMatchObject({
+        BaseAccount: {
+          account_number: value,
+          sequence: value,
+        },
+      });
     });
 
     test("identifies an account decode failure", async () => {
