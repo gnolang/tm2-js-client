@@ -60,6 +60,17 @@ const hasLoneSurrogate = (value: unknown): boolean => {
 export interface SignTransactionOptions {
   accountNumber?: string
   sequence?: string
+  /**
+   * The bech32 address of the session account this wallet signs for, when its
+   * key is a session key of the message signer (gno account sessions). It is
+   * set as the signature's `session_addr`, so the node verifies the signature
+   * against that session account of the signer rather than the signer's own
+   * account. It is the address of this wallet's own key. `accountNumber` and
+   * `sequence` must be the session account's (ABCI query
+   * `auth/accounts/<signer>/session/<sessionAddress>`), since the wallet
+   * cannot look them up
+   */
+  sessionAddress?: string
 }
 
 /**
@@ -302,6 +313,8 @@ export class Wallet {
    * that should expand the concrete message fields into an object. Required because
    * the transaction sign bytes are generated using sorted JSON, which requires
    * encoded message values to be decoded for sorting
+   * @param {SignTransactionOptions} [opts] the account number and sequence to sign with,
+   * and the session account to sign for, if any
    */
   signTransaction = async (
     tx: Tx,
@@ -329,6 +342,19 @@ export class Wallet {
     // Extract the relevant account data
     let accountNumber = opts?.accountNumber;
     let accountSequence = opts?.sequence;
+    const sessionAddress = opts?.sessionAddress ?? "";
+    if (sessionAddress !== "") {
+      // A session account lives under its master account, not at its own
+      // address, so the lookup below would find the wrong account (or none)
+      if (accountNumber === undefined || accountSequence === undefined) {
+        throw new Error("signing for a session requires the session account's accountNumber and sequence");
+      }
+      // The session account holds this key, so any other address fails on chain
+      const address: string = await this.getAddress();
+      if (sessionAddress !== address) {
+        throw new Error(`session address ${sessionAddress} is not this wallet's address ${address}`);
+      }
+    }
     if (accountNumber === undefined || accountSequence === undefined) {
       const address: string = await this.getAddress();
       const account = await this.provider.getAccount(address);
@@ -379,7 +405,8 @@ export class Wallet {
         value: PubKeySecp256k1.encode(wrappedKey).finish(),
       },
       signature: await this.getSigner().signData(signBytes),
-      session_addr: "",
+      // Not part of the sign bytes: it tells the node which account to verify against
+      session_addr: sessionAddress,
     };
 
     // Append the signature
