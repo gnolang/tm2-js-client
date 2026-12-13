@@ -277,6 +277,7 @@ describe("Wallet", () => {
     expect(sig.pub_key?.type_url).toBe(Secp256k1PubKeyType);
     expect(sig.pub_key?.value).not.toBeNull();
     expect(sig.signature).not.toBeNull();
+    expect(sig.session_addr).toBe("");
   });
 
   test("signTransactionWithAllOpts", async () => {
@@ -592,5 +593,135 @@ describe("Wallet", () => {
     );
 
     expect(tx.hash).toBe(mockTxHash);
+  });
+});
+
+describe("Wallet signTransaction for a session", () => {
+  const sessionTx = () => ({
+    signatures: [],
+    fee: {
+      gas_fee: "1000000ugnot",
+      gas_wanted: 200000n,
+    },
+    messages: [],
+    memo: "hello",
+  } as unknown as Tx);
+
+  const sessionWallet = async () => {
+    const wallet: Wallet = await Wallet.createRandom();
+    const mockProvider = {
+      getStatus: vi.fn().mockResolvedValue({
+        node_info: {
+          network: "dev",
+        },
+      }),
+      getAccount: vi.fn(),
+    } as unknown as JSONRPCProvider;
+    wallet.connect(mockProvider);
+
+    return {
+      wallet,
+      mockProvider,
+    };
+  };
+
+  test("sets session_addr and signs the session account's number and sequence", async () => {
+    const {
+      wallet,
+      mockProvider,
+    } = await sessionWallet();
+    const sessionAddress = await wallet.getAddress();
+    const signSpy = vi.spyOn(wallet.getSigner(), "signData");
+
+    const signedTx: Tx = await wallet.signTransaction(
+      sessionTx(),
+      () => null as unknown as unknown[],
+      {
+        accountNumber: "42",
+        sequence: "7",
+        sessionAddress,
+      },
+    );
+
+    expect(mockProvider.getAccount).not.toHaveBeenCalled();
+    expect(signedTx.signatures).toHaveLength(1);
+    expect(signedTx.signatures[0].session_addr).toBe(sessionAddress);
+
+    // session_addr is not part of the sign bytes (std.GetSignaturePayload)
+    const expected
+      = "{\"account_number\":\"42\",\"chain_id\":\"dev\",\"fee\":{\"amount\":[{\"amount\":\"1000000\",\"denom\":\"ugnot\"}],\"gas\":\"200000\"},\"memo\":\"hello\",\"msgs\":null,\"sequence\":\"7\"}";
+    const signBytes = signSpy.mock.calls[0][0] as Uint8Array;
+    expect(Buffer.from(signBytes).toString("utf8")).toBe(expected);
+
+    // and it survives the wire encoding (TxSignature field 3)
+    const decoded = Tx.decode(Tx.encode(signedTx).finish());
+    expect(decoded.signatures[0].session_addr).toBe(sessionAddress);
+  });
+
+  test.each([
+    {
+      accountNumber: undefined,
+      sequence: "7",
+    },
+    {
+      accountNumber: "42",
+      sequence: undefined,
+    },
+    {
+      accountNumber: undefined,
+      sequence: undefined,
+    },
+  ])("requires the session account's number and sequence (%o)", async (account) => {
+    const {
+      wallet,
+      mockProvider,
+    } = await sessionWallet();
+    const sessionAddress = await wallet.getAddress();
+
+    await expect(wallet.signTransaction(
+      sessionTx(),
+      () => null as unknown as unknown[],
+      {
+        ...account,
+        sessionAddress,
+      },
+    )).rejects.toThrow("signing for a session requires the session account's accountNumber and sequence");
+    expect(mockProvider.getAccount).not.toHaveBeenCalled();
+  });
+
+  test("refuses a session address that is not the wallet's own", async () => {
+    const {
+      wallet,
+    } = await sessionWallet();
+    const other: Wallet = await Wallet.createRandom();
+    const otherAddress = await other.getAddress();
+
+    await expect(wallet.signTransaction(
+      sessionTx(),
+      () => null as unknown as unknown[],
+      {
+        accountNumber: "42",
+        sequence: "7",
+        sessionAddress: otherAddress,
+      },
+    )).rejects.toThrow(`session address ${otherAddress} is not this wallet's address`);
+  });
+
+  test("an empty session address signs as the master key", async () => {
+    const {
+      wallet,
+    } = await sessionWallet();
+
+    const signedTx: Tx = await wallet.signTransaction(
+      sessionTx(),
+      () => null as unknown as unknown[],
+      {
+        accountNumber: "42",
+        sequence: "7",
+        sessionAddress: "",
+      },
+    );
+
+    expect(signedTx.signatures[0].session_addr).toBe("");
   });
 });
