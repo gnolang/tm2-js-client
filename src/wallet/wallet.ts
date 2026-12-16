@@ -203,7 +203,8 @@ export class Wallet {
 
   /**
    * Fetches the account sequence for the wallet. Returns 0 if the account is not initialized.
-   * Rejects with AccountDecodeError if the account response is malformed.
+   * Rejects with AccountDecodeError if the account response is malformed
+   * or the sequence exceeds Number.MAX_SAFE_INTEGER.
    * @param {number} [height=latest] the block height
    */
   getAccountSequence = async (height?: number): Promise<number> => {
@@ -219,7 +220,8 @@ export class Wallet {
 
   /**
    * Fetches the account number for the wallet. Errors out if the
-   * account is not initialized
+   * account is not initialized. Rejects with AccountDecodeError if the
+   * account response is malformed or the number exceeds Number.MAX_SAFE_INTEGER.
    * @param {number} [height=latest] the block height
    */
   getAccountNumber = async (height?: number): Promise<number> => {
